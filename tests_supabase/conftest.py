@@ -49,7 +49,7 @@ class Api:
 
     def rpc(self, name, **params):
         status, value = self.call('/rest/v1/rpc/' + name, params)
-        assert status == 200, f'RPC {name}: HTTP {status}; código {value.get("code") if isinstance(value, dict) else "desconocido"}'
+        assert status in (200, 204), f'RPC {name}: HTTP {status}; código {value.get("code") if isinstance(value, dict) else "desconocido"}'
         return value
 
     def rows(self, table, query=''):
@@ -70,11 +70,14 @@ def accounts():
         email = ('auxiliar' if role == 'aux' else 'dt') + '@farmacontrol.example'
         status, session = Api().call('/auth/v1/token?grant_type=password', {'email': email, 'password': password})
         assert status == 200, f'Auth {role}: HTTP {status}'
-        result[role] = Sensitive(api=Api(session['access_token']), email=email, password=password, id=session['user']['id'])
+        result[role] = Sensitive(api=Api(session['access_token']), email=email, username='auxiliar' if role == 'aux' else 'Quimico', password=password, id=session['user']['id'])
     return result
 
 @pytest.fixture(scope='session')
 def server_url():
+    if os.getenv('FARMA_FRONTEND_URL'):
+        yield os.environ['FARMA_FRONTEND_URL'].rstrip('/')
+        return
     class QuietHandler(SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -102,9 +105,25 @@ def page(browser, server_url):
     yield p
     context.close()
 
+def wait_login_ready(page):
+    page.wait_for_function("document.querySelector('#login-form button[type=submit]')?.disabled === false")
+
+
 def login(page, account):
-    page.locator('#login-email').fill(account['email'])
+    wait_login_ready(page)
+    if page.locator('#login-username').count():
+        page.locator('#login-username').fill(account['username'])
+    else:
+        # Permite verificar el despliegue anterior mientras se revisa/publica el nuevo login.
+        page.locator('#login-email').fill(account['email'])
     page.locator('#login-password').fill(account['password'])
     page.locator('#login-form button[type=submit]').click()
-    page.locator('.who').wait_for(state='attached', timeout=30000)
+    try:
+        page.locator('.who').wait_for(state='attached', timeout=30000)
+    except Exception:
+        # Diagnóstico de UI sin valores de inputs, contraseñas, tokens ni sesión.
+        diagnostic = page.evaluate('''() => ({error: FC.ui.error || '', busy: !!FC.busy,
+          role: FC.session.user?.role || null,
+          formValid: document.getElementById('login-form')?.checkValidity() ?? null})''')
+        raise AssertionError('Login sin confirmación: ' + json.dumps(diagnostic, ensure_ascii=True)) from None
     page.wait_for_function('!FC.busy')

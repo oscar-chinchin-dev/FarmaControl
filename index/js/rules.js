@@ -71,7 +71,7 @@ window.FC = window.FC || {};
     ['revision.iniciar',  'Iniciar revisión mensual',                    ['aux']],
     ['registro.crear',    'Registrar medicamentos',                      ['aux']],
     ['registro.editar',   'Editar registros de revisiones abiertas',     ['aux']],
-    ['revision.cerrar',   'Cerrar revisión mensual',                     ['aux']],
+    ['revision.cerrar',   'Cerrar revisión mensual',                     ['aux', 'dt']],
     ['historial.ver',     'Consultar revisiones históricas',             ['dt']],
     ['reportes.ver',      'Consultar reportes',                          ['dt']],
     ['exportar',          'Exportar información a Excel',                ['dt']],

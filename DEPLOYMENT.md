@@ -1,5 +1,7 @@
 # Correo y despliegue de FarmaControl
 
+**Entrega actual:** frontend publicado en https://farmacontrol-urrutia.netlify.app/ y repositorio privado existente. Para los cambios del Handoff 10, configuración administrativa pendiente y límites de las pruebas, consultar [HANDOFF-10.md](HANDOFF-10.md) y [ADMINISTRACION.md](ADMINISTRACION.md). Las instrucciones siguientes conservan el contexto del Handoff 09; no repetir migraciones ya aplicadas ni activar producción sin autorización.
+
 Estado al 14 de diciembre de 2026: migración incremental aplicada y `send-notification` desplegada con autorización; primer envío al desarrollador aceptado por Brevo. Ver [resultados](supabase/HANDOFF-09.md). Frontend todavía sin publicar. Las instrucciones de instalación siguientes son para futuras instalaciones: **no repetir la migración en el proyecto actual**.
 
 ## Supabase: paso sujeto a autorización

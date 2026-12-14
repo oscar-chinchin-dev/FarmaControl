@@ -26,8 +26,8 @@
       <div class="brand" style="padding:0"><div class="brand-mark" aria-hidden="true">${pill()}</div><div><div class="brand-name">FarmaControl</div><div class="sub">Control de vencimientos · Farmacias Urrutia</div></div></div>
       <div><h1 id="lg-t" style="font-size:19px">Iniciar sesión</h1><p class="sub">Ingrese con su cuenta autorizada.</p></div>
       <form id="login-form" class="stack">
-        <div class="field"><label for="login-email">Correo electrónico</label><input id="login-email" name="email" type="email" autocomplete="username" required /></div>
-        <div class="field"><label for="login-password">Contraseña</label><input id="login-password" name="password" type="password" autocomplete="current-password" required /></div>
+        <div class="field"><label for="login-username">Usuario</label><input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required ${ready ? '' : 'disabled'} /></div>
+        <div class="field"><label for="login-password">Contraseña</label><input id="login-password" name="password" type="password" autocomplete="current-password" required ${ready ? '' : 'disabled'} /></div>
         ${ui.error ? FC.notice('err', esc(ui.error)) : ''}
         <button class="btn primary" type="submit" ${ready ? '' : 'disabled'}>Iniciar sesión</button>
         ${ready ? '' : `<p role="status">${ui.error ? 'Conexión no disponible.' : 'Conectando…'}</p><button class="btn" type="button" data-act="retry">Reintentar conexión</button>`}
@@ -149,8 +149,8 @@
     ui.error = '';
     try {
       if (f.id === 'login-form') {
-        const email = f.email.value.trim(), password = f.password.value;
-        await FC.perform(async () => { await FC.signIn(email, password); resetUI(); FC.render(); }); return;
+        const username = f.username.value.trim(), password = f.password.value;
+        await FC.perform(async () => { await FC.signIn(username, password); resetUI(); FC.render(); }); return;
       }
       if (f.id === 'rec-form') { await submitRecord(f); return; }
       await FC.perform(async () => {

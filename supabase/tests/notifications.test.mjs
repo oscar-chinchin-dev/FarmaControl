@@ -49,6 +49,7 @@ test('envía exclusivamente a prueba y registra aceptación, no recepción', asy
   assert.equal(f.sent[0].body.headers.idempotencyKey, id);
   assert.equal(f.calls[1].params.p_message_id, 'brevo-id');
   assert.equal(f.calls[0].params.p_actor, id);
+  assert.match(f.sent[0].body.textContent, /https:\/\/farmacontrol-urrutia\.netlify\.app\//);
 });
 test('rechazos confirmados son fallidos; timeout, 5xx y duplicados quedan inciertos', async () => {
   for (const [opts, status] of [[{ http: 429, result: { code: 'rate_limit' } }, 'fallida'], [{ http: 400, result: { code: 'invalid_parameter' } }, 'fallida'], [{ http: 500 }, 'incierta'], [{ network: true }, 'incierta'], [{ http: 400, result: { code: 'duplicate_parameter' } }, 'incierta']]) {
@@ -64,6 +65,18 @@ test('contenido usa snapshot, totales y enlace; sin adjuntos', () => {
   assert.match(m.subject, /Revisión mensual de vencimientos finalizada/);
   for (const text of ['Registros: 2', 'Medicamentos distintos: 1', 'Total de unidades: 5', 'https://farma.example', 'Auxiliar']) assert.ok(m.textContent.includes(text));
   assert.equal(m.attachment, undefined);
+});
+test('CORS admite únicamente el origen definitivo y rechaza otros sitios y loopback', async () => {
+  for (const origin of ['https://farmacontrol-urrutia.netlify.app']) {
+    const response = await createHandler({env:()=>'',createClient:()=>{},fetch:()=>{}})(new Request('https://edge.test', {method:'OPTIONS',headers:{origin}}));
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin);
+  }
+  for (const origin of ['https://untrusted.example', 'http://127.0.0.1:8000', 'http://localhost:49152']) {
+    const response = await createHandler({env:()=>'',createClient:()=>{},fetch:()=>{}})(new Request('https://edge.test', {method:'OPTIONS',headers:{origin}}));
+    assert.equal(response.status, 403);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+  }
 });
 test('fallo de correo conserva cierre; invoca solo notificación de la versión nueva', async () => {
   const calls = []; let version = 0;

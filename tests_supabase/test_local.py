@@ -1,5 +1,6 @@
 """Pruebas del frontend sin credenciales ni acceso a la base remota."""
 import pytest
+from conftest import wait_login_ready
 
 def test_no_demo_and_ignores_legacy_storage(browser, server_url):
     context = browser.new_context()
@@ -24,8 +25,13 @@ def test_calendar_boundaries(page):
     assert not page.js_errors
 
 def test_login_network_error(page):
+    wait_login_ready(page)
     page.route('https://*.supabase.co/auth/v1/token*', lambda route: route.abort())
-    page.locator('#login-email').fill('offline@example.test')
+    field = page.locator('#login-username')
+    if field.count():
+        field.fill('AuXiLiAr')
+    else:
+        page.locator('#login-email').fill('offline@example.test')
     page.locator('#login-password').fill('local-only-invalid')
     page.locator('#login-form button[type=submit]').click()
     page.locator('#login-form [role=alert]').wait_for()

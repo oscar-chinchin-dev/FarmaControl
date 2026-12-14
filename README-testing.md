@@ -1,5 +1,20 @@
 # Pruebas de FarmaControl
 
+## Entrega Handoff 10
+
+Ver `HANDOFF-10.md` para resultados y límites. No cambiar contraseñas ni ejecutar limpieza como parte de una regresión. `FARMA_FRONTEND_URL=https://farmacontrol-urrutia.netlify.app/` selecciona el sitio público; sin ella se sirve el código local.
+
+```powershell
+node --test supabase/tests/login.test.mjs supabase/tests/notifications.test.mjs
+node supabase/tests/validate.mjs "$env:TEMP\farmacontrol-sql-validation"
+$env:FARMA_REMOTE_TESTS='read'
+.\.venv-test\Scripts\python.exe -m pytest tests_supabase -q -p no:cacheprovider
+```
+
+`test_handoff10_workflow.py` ya se ejecutó con autorización específica sobre el folio ficticio confirmado y terminó cerrado con dos notificaciones aceptadas. Su bandera adicional `FARMA_HANDOFF10_WRITE=authorized` evita ejecución accidental; no repetir ni reabrir ese folio solo para conseguir otra ejecución. La suite antigua de escritura crea otros datos y tampoco debe activarse por rutina.
+
+`backup_inventory.py` exporta datos de aplicación sin secretos a `.backups/`; no sustituye un dump completo. `cleanup.test.mjs` ensaya el SQL de limpieza en PGlite con una exportación privada, sin conexión remota. Usar el respaldo posterior indicado en `HANDOFF-10.md` porque su inventario contiene las cinco revisiones de prueba.
+
 ## Notificaciones — Handoff 09
 
 Sin conexión a Brevo ni escrituras remotas:

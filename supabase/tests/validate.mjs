@@ -235,6 +235,17 @@ try {
   await rejected("select public.finish_notification($1,$2,'enviada','dev@example.test','fake',null)", [mailId2, uncertain.attempt_id], /permission denied/);
   await as('postgres');
   equal(await scalar("select count(*)::integer from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relrowsecurity"), 8);
+  const policiesBefore = await sql("select * from pg_policies where schemaname='public' order by tablename,policyname");
+  await db.exec(readFileSync(new URL('../migrations/20261214010000_close_both_profiles.sql', import.meta.url), 'utf8'));
+  equal(await sql("select * from pg_policies where schemaname='public' order by tablename,policyname"), policiesBefore);
+  await as('authenticated', aux);
+  const dtCloseFolio = await scalar('select public.start_folio(11,2099)');
+  await as('authenticated', dt);
+  equal(await scalar('select public.close_folio($1)', [dtCloseFolio]), 1);
+  await as('authenticated', aux);
+  await rejected("select public.reopen_folio($1,'No permitido al Auxiliar')", [dtCloseFolio], /Perfil sin permiso/);
+  await as('authenticated', inactive);
+  await rejected('select public.close_folio($1)', [dtCloseFolio], /Perfil sin permiso/);
   console.log(`OK: ${checks} comprobaciones SQL; migraciones y RPC ejecutadas solo en PostgreSQL en memoria.`);
 } finally {
   await db.close();

@@ -61,9 +61,14 @@
     };
     FC.needsRefresh = false;
   };
-  FC.signIn = async (email, password) => {
+  // Alias de acceso a las cuentas Auth existentes; no contienen contraseñas ni conceden permisos.
+  const loginAccounts = Object.freeze({ auxiliar: 'auxiliar@farmacontrol.example', quimico: 'dt@farmacontrol.example' });
+  FC.signIn = async (username, password) => {
+    const alias = String(username).trim().toLowerCase();
+    const email = Object.hasOwn(loginAccounts, alias) ? loginAccounts[alias] : null;
+    if (!email) throw new Error('Usuario o contraseña incorrectos.');
     const { data, error } = await api.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.code === 'invalid_credentials' ? 'Correo o contraseña incorrectos.' : FC.errorMessage(error));
+    if (error) throw new Error(error.code === 'invalid_credentials' ? 'Usuario o contraseña incorrectos.' : FC.errorMessage(error));
     try { await FC.loadSession(data.session); }
     catch (err) { await api.auth.signOut({ scope: 'local' }); FC.clearSession(); throw err; }
   };

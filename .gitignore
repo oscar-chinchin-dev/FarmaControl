@@ -8,6 +8,7 @@ __pycache__/
 venv/
 node_modules/
 .netlify/
+.backups/
 supabase/.temp/
 test-results/
 evidence-history-*/
