@@ -16,7 +16,7 @@
 
 La primera consulta pública `/auth/v1/settings` devolvió `disable_signup=false`. **La verificación de la continuación autorizada confirmó `disable_signup=true`: registro público actualmente deshabilitado.** No se creó ninguna cuenta para comprobarlo. El hallazgo anterior quedó resuelto externamente.
 
-La función actual devolvió HTTP 204 con `Access-Control-Allow-Origin: *` a un preflight de origen ajeno. La restricción está implementada y probada localmente; todavía no está desplegada. Los archivos públicos `app.js`, `store.js` y `supabase-client.js` coinciden exactamente con el commit anterior: Netlify todavía usa login por correo.
+La función actual devolvió HTTP 204 con `Access-Control-Allow-Origin: *` a un preflight de origen ajeno. La restricción está implementada y probada localmente; todavía no está desplegada en Supabase. Antes de la continuación, Netlify servía el commit anterior con login por correo; el nuevo login ya fue publicado y verificado, como se detalla al final.
 
 No se pudieron ejecutar ajustes administrativos: tanto `cua_repl` como la habilidad alternativa de control del computador fallaron al arrancar con «El sistema no puede encontrar la ruta especificada (os error 3)». No hay CLI autenticada, token administrativo ni conector Supabase disponible; `.env` solo contiene las contraseñas privadas de pruebas existentes. No se pidieron secretos ni se intentó extraer sesiones del navegador. Las API de aplicación y las pruebas públicas sí estuvieron disponibles.
 
@@ -51,7 +51,7 @@ El ensayo destructivo se realizó **solo en una copia PostgreSQL local**: compro
 | SQL, incluyendo permiso nuevo de cierre a DT | 160 comprobaciones locales aprobadas; políticas idénticas |
 | Alias de login, handler, errores y CORS | 10 pruebas Node aprobadas |
 | Login nuevo y regresión con frontend local + Auth real | 20 aprobadas; ciclo antiguo de escritura omitido en modo lectura |
-| Regresión desde Netlify | 18 aprobadas; alias aún sin publicar y ciclos de escritura excluidos en modo lectura |
+| Regresión final desde Netlify con las credenciales solicitadas | 20 aprobadas, incluidos ambos alias y variantes de mayúsculas; 2 ciclos de escritura omitidos en modo lectura |
 | Ciclo H10 autorizado de escritura desde Netlify | 1 aprobado, incluyendo dos cierres y reapertura |
 | Limpieza controlada | Ensayo local aprobado; sin ejecución remota |
 
@@ -69,7 +69,7 @@ Evidencias privadas en `test-results/`: `results-10-local-read.xml`, `results-10
 
 ## Acciones pendientes
 
-**Autorizadas, pendientes por acceso administrativo:** revisar Site URL/Redirect URLs; configurar APP_URL; desplegar el handler con CORS restringido; aplicar el cierre a ambos perfiles y los nombres visibles definitivos. El usuario autorizó posteriormente commit/push y cambio de credenciales. El registro público ya se comprobó deshabilitado y las contraseñas se actualizaron mediante la API de Auth.
+**Autorizadas, pendientes por acceso administrativo:** revisar Site URL/Redirect URLs; configurar APP_URL; desplegar el handler con CORS restringido; aplicar el cierre a ambos perfiles y los nombres visibles definitivos. El usuario autorizó posteriormente commit/push y cambio de credenciales: ambos ya se ejecutaron. El registro público se comprobó deshabilitado y las contraseñas se actualizaron mediante la API de Auth.
 
 **Siguen requiriendo autorización explícita:** ejecutar el inventario definitivo de limpieza después del respaldo completo; activar `NOTIFICATION_MODE=production` y efectuar el primer envío a Dirección Técnica. No se guardaron las contraseñas solicitadas en código, SQL, documentación, `.env` o frontend.
 
@@ -82,3 +82,11 @@ Guías: [administración y mantenimiento](ADMINISTRACION.md), [limpieza controla
 El acceso administrativo visual volvió a fallar con el mismo error de arranque. Se aprovechó la API estándar de Supabase Auth para cambiar la contraseña de cada usuario autenticado, sin credenciales administrativas. Se validaron ambos UUID y roles antes de modificar la primera cuenta, se verificó una autenticación nueva para cada cuenta y se compararon los perfiles completos antes/después: idénticos. Los valores se introdujeron mediante prompt oculto, solo en memoria. Evidencia privada: `test-results/10-credentials-update.json`.
 
 La lista exacta de operaciones administrativas que debe realizar el operador está en [SUPABASE-PASOS-MANUALES.md](SUPABASE-PASOS-MANUALES.md). No incluye resets de contraseña, creación de usuarios ni limpieza. Los diez tests Node del login/handler aprobaron nuevamente con la política CORS estricta.
+
+El commit de implementación **`7f9fd2463b328feea5453422cff28f8e84513c29`** se envió a `origin/main` del repositorio privado. Se comprobó la publicación automática de Netlify comparando por HTTPS los tres archivos modificados del frontend (`app.js`, `store.js`, `rules.js`) con ese commit: coincidencia exacta y hashes SHA-256 registrados en `test-results/10-netlify-deploy.json`.
+
+Después del despliegue se ejecutó la suite completa de lectura desde la URL pública usando las contraseñas solicitadas únicamente en memoria: **20 aprobadas y 2 omitidas**, correspondientes a los ciclos de escritura deliberadamente desactivados. Incluye inicio/cierre de sesión y restauración de sesión de ambos perfiles, login por alias sin distinguir mayúsculas, permisos/RLS, módulos y tamaños de pantalla. Evidencia: `test-results/results-10-published-login.xml`. Un escaneo de los 26 archivos cambiados confirmó que la contraseña solicitada no está en los cambios publicados (`10-committed-secret-scan.json`). `.env` y los respaldos/evidencias no fueron incluidos en Git.
+
+La última comprobación mantuvo `disable_signup=true`. La configuración CORS remota todavía es `*`; no se puede declarar desplegada la función actualizada ni verificadas las URL administrativas de Auth. Los pasos manuales precisos cubren esos ajustes, APP_URL, la migración de cierre y los nombres visibles. No se invocaron nuevos envíos de negocio, no se eliminó ningún dato y no se activó producción en esta continuación.
+
+El commit posterior de cierre del informe incluye `[skip netlify]` porque solo cambia documentación y el ejecutor privado de pruebas, sin modificar los archivos del frontend ya verificados. [Comportamiento documentado por Netlify](https://docs.netlify.com/deploy/manage-deploys/manage-deploys-overview/).

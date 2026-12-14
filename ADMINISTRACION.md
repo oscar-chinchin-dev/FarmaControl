@@ -4,7 +4,7 @@ Acceso: **https://farmacontrol-urrutia.netlify.app/**. Repositorio privado: `osc
 
 ## Usuarios y permisos
 
-El cambio local de login acepta `auxiliar` y `Quimico` sin distinguir mayúsculas. Resuelve internamente las dos cuentas Auth existentes; no crea otra autenticación ni tablas. Los correos internos son alias técnicos de Auth y no se muestran en el formulario. Los permisos siempre proceden de `profiles` y RLS, nunca del nombre escrito en el login.
+El login publicado acepta `auxiliar` y `Quimico` sin distinguir mayúsculas. Resuelve internamente las dos cuentas Auth existentes; no crea otra autenticación ni tablas. Los correos internos son alias técnicos de Auth y no se muestran en el formulario. Los permisos siempre proceden de `profiles` y RLS, nunca del nombre escrito en el login.
 
 Reutilizar los UUID existentes, conservando sus roles: Auxiliar `1b959c12-26da-49ca-a748-f1b8160072e4` (`aux`), Dirección Técnica `2a127c09-f39c-4d4d-a3a2-edd462e87d3d` (`dt`). Las contraseñas autorizadas se actualizaron mediante la API de Auth en la continuación del handoff y se comprobaron con una nueva autenticación para ambas cuentas; los perfiles quedaron idénticos. Los valores se recibieron en un prompt oculto y no se escribieron en archivos, frontend o Git. `.env` no fue actualizado y puede contener las contraseñas anteriores; para pruebas usar variables de proceso o el prompt privado de `account_credentials.py verify-public`. `prepare-final-config.sql` conserva nombres visibles y destinatario preparados con `ROLLBACK` por defecto.
 
@@ -19,7 +19,7 @@ Un usuario Auth sin perfil activo no accede al negocio. No confiar en `user_meta
 
 **Registro público:** mantener desactivado “Allow new users to sign up” en Authentication → configuración de usuarios. La verificación más reciente de `/auth/v1/settings` confirmó `disable_signup=true`; la detección anterior de `false` quedó resuelta externamente. No basta con ocultar el botón en el frontend.
 
-El responsable confirmó cierre para **ambos perfiles**. Aplicar una sola vez `20261214010000_close_both_profiles.sql` y publicar `rules.js` junto al login. La reapertura sigue reservada a DT. Esta migración conserva la implementación del cierre y solo amplía su validación de rol; no modifica RLS.
+El responsable confirmó cierre para **ambos perfiles** y `rules.js` ya fue publicado junto al login. Falta aplicar una sola vez `20261214010000_close_both_profiles.sql` en Supabase para habilitar ese permiso en el servidor. Hasta entonces, el cierre con DT será rechazado por el backend anterior. La reapertura sigue reservada a DT. Esta migración conserva la implementación del cierre y solo amplía su validación de rol; no modifica RLS.
 
 ## URLs y correo
 

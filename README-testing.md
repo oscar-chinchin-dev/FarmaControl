@@ -2,6 +2,14 @@
 
 ## Entrega Handoff 10
 
+Las contraseñas de ambas cuentas se actualizaron con autorización durante la publicación. `.env` no se modificó y puede contener los valores anteriores. Para comprobar el sitio público sin guardar contraseñas, usar el prompt oculto:
+
+```powershell
+.\.venv-test\Scripts\python.exe supabase/maintenance/account_credentials.py verify-public
+```
+
+La contraseña introducida vive solo en ese proceso. Ejecuta exclusivamente regresión de lectura; no cierra folios ni envía correo. No poner la contraseña como argumento de línea de comandos.
+
 Ver `HANDOFF-10.md` para resultados y límites. No cambiar contraseñas ni ejecutar limpieza como parte de una regresión. `FARMA_FRONTEND_URL=https://farmacontrol-urrutia.netlify.app/` selecciona el sitio público; sin ella se sirve el código local.
 
 ```powershell

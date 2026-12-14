@@ -73,6 +73,8 @@ def main():
     if args.action == 'update':
         update(password)
     else:
+        # Pytest en Windows necesita el descriptor real de consola, no el lector privado.
+        sys.stdin = sys.__stdin__
         # Estas variables viven solo durante este proceso; .env permanece intacto.
         os.environ.update(FARMA_AUX_PASSWORD=password, FARMA_DT_PASSWORD=password,
                           FARMA_REMOTE_TESTS='read',
