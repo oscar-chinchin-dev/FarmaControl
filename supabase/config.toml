@@ -1,0 +1,3 @@
+[functions.send-notification]
+# Auth se valida mediante getUser antes de acceder al negocio.
+verify_jwt = false
